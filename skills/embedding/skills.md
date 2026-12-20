@@ -99,7 +99,7 @@ export class OpenAIEmbedder implements EmbeddingProvider {
       if (expectedDimensions && cached.length !== expectedDimensions) {
         throw new Error(
           `Embedding dimension mismatch: cached=${cached.length}, expected=${expectedDimensions}. ` +
-            'Embedding model may have changed.'
+            'Embedding model may have changed.',
         );
       }
       return cached;
@@ -217,7 +217,7 @@ export class SimilarityCalculator {
   findMostSimilar(
     targetEmbedding: number[],
     candidates: Array<{ embedding: number[]; metadata: any }>,
-    limit: number = 10
+    limit: number = 10,
   ): Array<{ item: any; similarity: number }> {
     const results = candidates.map((candidate) => ({
       item: candidate.metadata,

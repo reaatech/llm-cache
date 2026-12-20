@@ -135,7 +135,7 @@ describe('CacheEngine', () => {
       embedding,
       expect.any(String),
       expect.any(String),
-      expect.any(Number)
+      expect.any(Number),
     );
   });
 

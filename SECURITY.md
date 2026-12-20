@@ -17,6 +17,7 @@ The llm-cache project takes security seriously. If you discover a security vulne
 3. Include steps to reproduce if possible
 
 You can expect:
+
 - Acknowledgment within 48 hours
 - A resolution timeline within 5 business days
 - Credit in the release notes (unless you request anonymity)

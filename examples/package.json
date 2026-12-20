@@ -9,12 +9,12 @@
   },
   "dependencies": {
     "@reaatech/llm-cache": "workspace:*",
-    "@reaatech/llm-cache-adapters-redis": "workspace:*",
+    "@reaatech/llm-cache-adapters-dynamodb": "workspace:*",
     "@reaatech/llm-cache-adapters-qdrant": "workspace:*",
-    "@reaatech/llm-cache-adapters-dynamodb": "workspace:*"
+    "@reaatech/llm-cache-adapters-redis": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "typescript": "^5.4.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

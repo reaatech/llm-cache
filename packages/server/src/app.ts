@@ -1,5 +1,5 @@
 import { randomUUID, timingSafeEqual } from 'node:crypto';
-import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { URL } from 'node:url';
 import {
   CacheEngine,
@@ -188,13 +188,30 @@ export async function createApp(): Promise<App> {
     return timingSafeEqual(a, b);
   }
 
+  function isAllowedRequest(req: IncomingMessage): boolean {
+    const rawHost = req.headers.host;
+    if (!rawHost || Array.isArray(rawHost)) return false;
+    try {
+      const hostname = new URL(`http://${rawHost}`).hostname;
+      if (!config.allowedHosts.includes(hostname)) return false;
+    } catch {
+      return false;
+    }
+    const origin = req.headers.origin;
+    return !origin || config.allowedOrigins.includes(origin);
+  }
+
   const server = createServer((req, res) => {
     const rawCorrelationId = req.headers['x-correlation-id'];
     const correlationId =
       (Array.isArray(rawCorrelationId) ? rawCorrelationId[0] : rawCorrelationId) ?? randomUUID();
     res.setHeader('X-Correlation-Id', correlationId);
     const requestLogger = logger.child({ correlationId });
-    const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
+    if (!isAllowedRequest(req)) {
+      sendJson(res, 403, { error: 'Forbidden' });
+      return;
+    }
+    const url = new URL(req.url ?? '/', 'http://localhost');
 
     void (async () => {
       try {
@@ -384,8 +401,8 @@ class HttpError extends Error {
 
 export async function main(): Promise<void> {
   const app = await createApp();
-  app.server.listen(config.port, () => {
-    logger.info(`llm-cache server listening on port ${config.port}`, {
+  app.server.listen(config.port, config.host, () => {
+    logger.info(`llm-cache server listening on ${config.host}:${config.port}`, {
       storage: config.storageAdapter,
       vectorStorage: config.vectorStorageAdapter,
       authRequired: Boolean(config.apiKey),

@@ -1,38 +1,69 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: "weekly"
+      day: "monday"
       time: "09:00"
-      timezone: America/New_York
+      timezone: "America/Chicago"
     versioning-strategy: increase
-    allow:
-      - dependency-type: production
-        update-type: all
-      - dependency-type: direct
-        update-type: all
-    open-pull-requests-limit: 10
-    labels:
-      - dependencies
     commit-message:
-      prefix: chore
-      prefix-development: chore
-      include: scope
-    target-branch: develop
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
+    groups:
+      patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
+    labels:
+      - "dependencies"
+    open-pull-requests-limit: 15
 
-  - package-ecosystem: github-actions
+  - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: weekly
-      day: monday
+      interval: "weekly"
+      day: "monday"
       time: "09:00"
-      timezone: America/New_York
-    labels:
-      - dependencies
-      - ci
+      timezone: "America/Chicago"
     commit-message:
-      prefix: ci
-      include: scope
-    target-branch: develop
+      prefix: "ci"
+      include: "scope"
+    groups:
+      ci-patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      ci-minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      ci-major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
+    labels:
+      - "dependencies"
+      - "ci"

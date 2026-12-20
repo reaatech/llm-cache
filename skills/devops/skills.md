@@ -97,8 +97,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -173,7 +173,7 @@ jobs:
       - name: Setup kubectl
         uses: azure/setup-kubectl@v3
         with:
-          version: 'v1.29.0'
+          version: "v1.29.0"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -209,7 +209,7 @@ jobs:
       - name: Setup Helm
         uses: azure/setup-helm@v3
         with:
-          version: 'v3.14.0'
+          version: "v3.14.0"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
@@ -351,9 +351,9 @@ spec:
       labels:
         app: llm-cache
       annotations:
-        prometheus.io/scrape: 'true'
-        prometheus.io/port: '3000'
-        prometheus.io/path: '/metrics'
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3000"
+        prometheus.io/path: "/metrics"
     spec:
       containers:
         - name: llm-cache
@@ -363,9 +363,9 @@ spec:
               name: http
           env:
             - name: NODE_ENV
-              value: 'production'
+              value: "production"
             - name: STORAGE_ADAPTER
-              value: 'redis'
+              value: "redis"
             - name: REDIS_URL
               valueFrom:
                 secretKeyRef:
@@ -450,7 +450,6 @@ spec:
       name: http
   selector:
     app: llm-cache
-
 ---
 # k8s/configmap.yaml
 apiVersion: v1
@@ -458,15 +457,15 @@ kind: ConfigMap
 metadata:
   name: llm-cache-config
 data:
-  LLM_CACHE_SIMILARITY_THRESHOLD: '0.8'
-  LLM_CACHE_TTL_DEFAULT: '3600'
-  LLM_CACHE_TTL_FACTUAL: '1800'
-  LLM_CACHE_TTL_CREATIVE: '7200'
-  LLM_CACHE_COST_ENABLED: 'true'
-  LLM_CACHE_COST_CURRENCY: 'USD'
-  LLM_CACHE_OBSERVABILITY_METRICS_ENABLED: 'true'
-  LLM_CACHE_OBSERVABILITY_TRACING_ENABLED: 'true'
-  LLM_CACHE_OBSERVABILITY_LOGGING_LEVEL: 'info'
+  LLM_CACHE_SIMILARITY_THRESHOLD: "0.8"
+  LLM_CACHE_TTL_DEFAULT: "3600"
+  LLM_CACHE_TTL_FACTUAL: "1800"
+  LLM_CACHE_TTL_CREATIVE: "7200"
+  LLM_CACHE_COST_ENABLED: "true"
+  LLM_CACHE_COST_CURRENCY: "USD"
+  LLM_CACHE_OBSERVABILITY_METRICS_ENABLED: "true"
+  LLM_CACHE_OBSERVABILITY_TRACING_ENABLED: "true"
+  LLM_CACHE_OBSERVABILITY_LOGGING_LEVEL: "info"
 ```
 
 ## Best Practices

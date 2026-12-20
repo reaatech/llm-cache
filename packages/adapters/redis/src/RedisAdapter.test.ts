@@ -176,7 +176,7 @@ describe('RedisAdapter', () => {
 
   it('should find by use case', async () => {
     const entry = makeEntry({ useCase: 'qa' });
-    mockClient.scanIterator.mockReturnValue(['llm-cache:key1']);
+    mockClient.scanIterator.mockReturnValue([['llm-cache:key1']]);
     mockClient.get.mockResolvedValueOnce(JSON.stringify(entry));
 
     const results = await adapter.findByUseCase('qa');
@@ -186,7 +186,7 @@ describe('RedisAdapter', () => {
 
   it('should invalidate by criteria', async () => {
     const entry = makeEntry({ useCase: 'qa' });
-    mockClient.scanIterator.mockReturnValue(['llm-cache:key1']);
+    mockClient.scanIterator.mockReturnValue([['llm-cache:key1']]);
     mockClient.get.mockResolvedValueOnce(JSON.stringify(entry));
 
     const count = await adapter.invalidateByCriteria({ useCase: 'qa' });

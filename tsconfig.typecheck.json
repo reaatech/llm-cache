@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@reaatech/llm-cache": ["./packages/core/src/index.ts"],
       "@reaatech/llm-cache-server": ["./packages/server/src/index.ts"],

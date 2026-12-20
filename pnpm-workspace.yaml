@@ -1,4 +1,11 @@
 packages:
-  - 'packages/*'
-  - 'packages/adapters/*'
-  - 'examples'
+  - "packages/*"
+  - "packages/adapters/*"
+  - "examples"
+
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+
+overrides:
+  undici: ">=7.30.1"

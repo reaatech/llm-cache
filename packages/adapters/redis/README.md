@@ -55,37 +55,37 @@ const cache = new CacheEngine({
 Implements `StorageAdapter` from `@reaatech/llm-cache`.
 
 ```typescript
-import { RedisAdapter } from "@reaatech/llm-cache-adapters-redis";
+import { RedisAdapter } from '@reaatech/llm-cache-adapters-redis';
 
-const adapter = new RedisAdapter({ url: "redis://localhost:6379" });
+const adapter = new RedisAdapter({ url: 'redis://localhost:6379' });
 await adapter.connect();
 ```
 
 #### `RedisAdapterConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `url` | `string` | (required) | Redis connection URL (supports `redis://`, `rediss://`, password in URL) |
-| `keyPrefix` | `string` | `"llm-cache:"` | Prefix prepended to all Redis keys |
+| Property    | Type     | Default        | Description                                                              |
+| ----------- | -------- | -------------- | ------------------------------------------------------------------------ |
+| `url`       | `string` | (required)     | Redis connection URL (supports `redis://`, `rediss://`, password in URL) |
+| `keyPrefix` | `string` | `"llm-cache:"` | Prefix prepended to all Redis keys                                       |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `connect()` | `Promise<void>` | Open the Redis connection (idempotent) |
-| `disconnect()` | `Promise<void>` | Close the Redis connection |
-| `get(key)` | `Promise<CacheEntry \| null>` | Retrieve and deserialize a cache entry (auto-deletes if expired) |
-| `set(key, entry)` | `Promise<void>` | Store an entry with TTL via `SETEX` (deletes instead if TTL ≤ 0) |
-| `delete(key)` | `Promise<boolean>` | Remove a key |
-| `exists(key)` | `Promise<boolean>` | Check if a key exists |
-| `getBatch(keys)` | `Promise<(CacheEntry \| null)[]>` | Batch retrieve via `MGET` |
-| `setBatch(items)` | `Promise<void>` | Batch store via pipelined `MULTI`/`EXEC` |
-| `deleteBatch(keys)` | `Promise<number>` | Batch delete via `DEL` (multiple keys) |
-| `findByUseCase(useCase, limit?)` | `Promise<CacheEntry[]>` | Scan keyspace for entries matching a use case |
-| `findByModelVersion(modelVersion, limit?)` | `Promise<CacheEntry[]>` | Scan keyspace for entries matching a model version |
-| `invalidateByCriteria(criteria)` | `Promise<number>` | Delete all entries matching criteria (walks full keyspace) |
-| `getStats()` | `Promise<StorageStats>` | Get approximate entry count from Redis `INFO keyspace` |
-| `healthCheck()` | `Promise<HealthStatus>` | Ping Redis and report `{ healthy: boolean }` |
+| Method                                     | Returns                           | Description                                                      |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------- |
+| `connect()`                                | `Promise<void>`                   | Open the Redis connection (idempotent)                           |
+| `disconnect()`                             | `Promise<void>`                   | Close the Redis connection                                       |
+| `get(key)`                                 | `Promise<CacheEntry \| null>`     | Retrieve and deserialize a cache entry (auto-deletes if expired) |
+| `set(key, entry)`                          | `Promise<void>`                   | Store an entry with TTL via `SETEX` (deletes instead if TTL ≤ 0) |
+| `delete(key)`                              | `Promise<boolean>`                | Remove a key                                                     |
+| `exists(key)`                              | `Promise<boolean>`                | Check if a key exists                                            |
+| `getBatch(keys)`                           | `Promise<(CacheEntry \| null)[]>` | Batch retrieve via `MGET`                                        |
+| `setBatch(items)`                          | `Promise<void>`                   | Batch store via pipelined `MULTI`/`EXEC`                         |
+| `deleteBatch(keys)`                        | `Promise<number>`                 | Batch delete via `DEL` (multiple keys)                           |
+| `findByUseCase(useCase, limit?)`           | `Promise<CacheEntry[]>`           | Scan keyspace for entries matching a use case                    |
+| `findByModelVersion(modelVersion, limit?)` | `Promise<CacheEntry[]>`           | Scan keyspace for entries matching a model version               |
+| `invalidateByCriteria(criteria)`           | `Promise<number>`                 | Delete all entries matching criteria (walks full keyspace)       |
+| `getStats()`                               | `Promise<StorageStats>`           | Get approximate entry count from Redis `INFO keyspace`           |
+| `healthCheck()`                            | `Promise<HealthStatus>`           | Ping Redis and report `{ healthy: boolean }`                     |
 
 ## Usage Patterns
 
@@ -93,8 +93,8 @@ await adapter.connect();
 
 ```typescript
 const adapter = new RedisAdapter({
-  url: "redis://localhost:6379",
-  keyPrefix: "myapp:cache:",
+  url: 'redis://localhost:6379',
+  keyPrefix: 'myapp:cache:',
 });
 // Keys stored as: myapp:cache:<promptHash>:<generationConfigHash>
 ```
@@ -103,10 +103,10 @@ const adapter = new RedisAdapter({
 
 ```typescript
 // Password in URL
-const adapter = new RedisAdapter({ url: "redis://:mypassword@localhost:6379" });
+const adapter = new RedisAdapter({ url: 'redis://:mypassword@localhost:6379' });
 
 // TLS
-const adapter = new RedisAdapter({ url: "rediss://localhost:6380" });
+const adapter = new RedisAdapter({ url: 'rediss://localhost:6380' });
 ```
 
 ## Performance Notes

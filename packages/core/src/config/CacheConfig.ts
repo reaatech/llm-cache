@@ -3,12 +3,12 @@ import { z } from 'zod';
 export const CacheConfigSchema = z.object({
   storage: z.object({
     adapter: z.enum(['memory', 'redis', 'dynamodb']),
-    options: z.record(z.unknown()).optional(),
+    options: z.record(z.string(), z.unknown()).optional(),
   }),
 
   vectorStorage: z.object({
     adapter: z.enum(['qdrant', 'memory']),
-    options: z.record(z.unknown()).optional(),
+    options: z.record(z.string(), z.unknown()).optional(),
   }),
 
   embedding: z.object({
@@ -31,7 +31,7 @@ export const CacheConfigSchema = z.object({
     creative: z.number().default(7200),
     analytical: z.number().default(3600),
     sensitive: z.number().default(600),
-    byUseCase: z.record(z.number()).default({}),
+    byUseCase: z.record(z.string(), z.number()).default({}),
   }),
 
   segmentation: z.object({

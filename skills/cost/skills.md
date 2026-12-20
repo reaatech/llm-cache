@@ -80,7 +80,7 @@ export class CostCalculator {
     model: string,
     promptTokens: number,
     completionTokens: number,
-    currency: string = 'USD'
+    currency: string = 'USD',
   ): CostBreakdown {
     const pricing = this.pricingDB.getPricing(model);
 
@@ -220,7 +220,7 @@ export class CostTracker {
     model: string,
     promptTokens: number,
     completionTokens: number,
-    useCase?: string
+    useCase?: string,
   ): Promise<CostBreakdown> {
     const cost = this.costCalculator.calculateCost(model, promptTokens, completionTokens);
 
@@ -249,13 +249,13 @@ export class CostTracker {
     cacheHit: CacheHit,
     originalModel: string,
     originalPromptTokens: number,
-    originalCompletionTokens: number
+    originalCompletionTokens: number,
   ): Promise<SavingsReport> {
     // Calculate what the original cost would have been
     const originalCost = this.costCalculator.calculateCost(
       originalModel,
       originalPromptTokens,
-      originalCompletionTokens
+      originalCompletionTokens,
     );
 
     // Calculate savings
@@ -309,7 +309,7 @@ export class CostTracker {
 
   private groupByField<T extends { useCase?: string; model?: string; timestamp?: Date }>(
     data: T[],
-    field?: string
+    field?: string,
   ): Record<string, T[]> {
     if (!field) {
       return { all: data };
@@ -340,7 +340,7 @@ export class CostTracker {
 
         return acc;
       },
-      {} as Record<string, T[]>
+      {} as Record<string, T[]>,
     );
   }
 

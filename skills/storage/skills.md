@@ -121,11 +121,11 @@ export class RedisAdapter implements StorageAdapter {
     embedding: number[],
     threshold: number,
     filters: VectorSearchFilters,
-    limit: number
+    limit: number,
   ): Promise<SimilarityResult[]> {
     throw new Error(
       'RedisAdapter does not support vector similarity search. ' +
-        'Use QdrantAdapter or Redis Stack with RediSearch.'
+        'Use QdrantAdapter or Redis Stack with RediSearch.',
     );
   }
 
@@ -236,11 +236,11 @@ export class DynamoDBAdapter implements StorageAdapter {
     embedding: number[],
     threshold: number,
     filters: VectorSearchFilters,
-    limit?: number
+    limit?: number,
   ): Promise<SimilarityResult[]> {
     throw new Error(
       'DynamoDBAdapter does not support vector similarity search. ' +
-        'Use QdrantAdapter for semantic search.'
+        'Use QdrantAdapter for semantic search.',
     );
   }
 

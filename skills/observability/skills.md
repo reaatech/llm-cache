@@ -115,7 +115,7 @@ export class MetricsCollector {
         aggregation: new ExplicitBucketHistogramAggregation([
           0.1, 0.5, 1, 5, 10, 25, 50, 100, 250, 500, 1000,
         ]),
-      })
+      }),
     );
   }
 
@@ -207,7 +207,7 @@ export class DistributedTracing {
 
   startCacheOperationSpan(
     operation: 'get' | 'set' | 'delete',
-    prompt?: string
+    prompt?: string,
   ): opentelemetry.Span {
     const span = this.tracer.startSpan(`cache.${operation}`);
 
@@ -239,7 +239,7 @@ export class DistributedTracing {
   withSpan<T>(
     name: string,
     fn: (span: opentelemetry.Span) => Promise<T>,
-    attributes?: opentelemetry.SpanAttributes
+    attributes?: opentelemetry.SpanAttributes,
   ): Promise<T> {
     return this.tracer.startActiveSpan(name, async (span) => {
       try {
@@ -372,7 +372,7 @@ export class Logger {
         correlationId: this.correlationId,
         ...metadata,
       },
-      `Performance: ${operation} took ${durationMs}ms`
+      `Performance: ${operation} took ${durationMs}ms`,
     );
   }
 
@@ -385,7 +385,7 @@ export class Logger {
         confidence,
         correlationId: this.correlationId,
       },
-      `Cache ${type} hit in ${latencyMs}ms`
+      `Cache ${type} hit in ${latencyMs}ms`,
     );
   }
 
@@ -396,7 +396,7 @@ export class Logger {
         latency_ms: latencyMs,
         correlationId: this.correlationId,
       },
-      `Cache miss in ${latencyMs}ms`
+      `Cache miss in ${latencyMs}ms`,
     );
   }
 

@@ -30,28 +30,28 @@ pnpm add @reaatech/llm-cache
 ## Quick Start
 
 ```typescript
-import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from "@reaatech/llm-cache";
+import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from '@reaatech/llm-cache';
 
 const cache = new CacheEngine({
   storage: new InMemoryAdapter(),
   vectorStorage: new InMemoryAdapter(),
   embedder: new OpenAIEmbedder({
-    provider: "openai",
-    model: "text-embedding-3-small",
+    provider: 'openai',
+    model: 'text-embedding-3-small',
     dimensions: 1536,
     apiKey: process.env.OPENAI_API_KEY,
   }),
   config: {
-    storage: { adapter: "memory" },
-    vectorStorage: { adapter: "memory" },
+    storage: { adapter: 'memory' },
+    vectorStorage: { adapter: 'memory' },
     embedding: {
-      provider: "openai",
-      model: "text-embedding-3-small",
+      provider: 'openai',
+      model: 'text-embedding-3-small',
       dimensions: 1536,
       batchSize: 100,
       maxRetries: 3,
     },
-    similarity: { threshold: 0.8, metric: "cosine", maxResults: 10 },
+    similarity: { threshold: 0.8, metric: 'cosine', maxResults: 10 },
     ttl: {
       default: 3600,
       factual: 1800,
@@ -60,30 +60,30 @@ const cache = new CacheEngine({
       sensitive: 600,
       byUseCase: {},
     },
-    segmentation: { enabled: true, defaultUseCase: "general" },
-    cost: { enabled: true, currency: "USD" },
-    observability: { metrics: true, tracing: false, logging: "info" },
+    segmentation: { enabled: true, defaultUseCase: 'general' },
+    cost: { enabled: true, currency: 'USD' },
+    observability: { metrics: true, tracing: false, logging: 'info' },
   },
 });
 
 // Store a response
 await cache.set(
-  "What is TypeScript?",
-  { answer: "A typed superset of JavaScript" },
-  { model: "gpt-4", modelVersion: "gpt-4-0613" },
+  'What is TypeScript?',
+  { answer: 'A typed superset of JavaScript' },
+  { model: 'gpt-4', modelVersion: 'gpt-4-0613' },
 );
 
 // Exact match — < 1ms
-const exact = await cache.get("What is TypeScript?", {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
+const exact = await cache.get('What is TypeScript?', {
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-0613',
 });
 // → { hit: true, type: "exact", entry: {...} }
 
 // Semantic match — uses embedding similarity
-const semantic = await cache.get("Tell me about TypeScript", {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
+const semantic = await cache.get('Tell me about TypeScript', {
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-0613',
 });
 // → { hit: true, type: "semantic", confidence: 0.92, entry: {...} }
 ```
@@ -95,45 +95,45 @@ const semantic = await cache.get("Tell me about TypeScript", {
 The main caching orchestrator. Performs multi-stage lookup: exact match → semantic search → cache miss.
 
 ```typescript
-import { CacheEngine } from "@reaatech/llm-cache";
+import { CacheEngine } from '@reaatech/llm-cache';
 
 const engine = new CacheEngine({ storage, vectorStorage, embedder, config });
 ```
 
 #### `CacheEngineDependencies`
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `storage` | `StorageAdapter` | Yes | Exact-match metadata store (e.g., `InMemoryAdapter`, `RedisAdapter`, `DynamoDBAdapter`) |
-| `vectorStorage` | `VectorStorageAdapter` | Yes | Vector search store for semantic matching (e.g., `InMemoryAdapter`, `QdrantAdapter`) |
-| `embedder` | `EmbeddingProvider` | Yes | Embedding generation (e.g., `OpenAIEmbedder`) |
-| `config` | `CacheConfig` | Yes | Full cache configuration (Zod-validated) |
-| `costCalculator` | `CostCalculatorLike` | No | Optional cost tracking integration |
-| `encryptionService` | `EncryptionService` | No | Optional encryption for prompts/responses/embeddings |
+| Property            | Type                   | Required | Description                                                                             |
+| ------------------- | ---------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `storage`           | `StorageAdapter`       | Yes      | Exact-match metadata store (e.g., `InMemoryAdapter`, `RedisAdapter`, `DynamoDBAdapter`) |
+| `vectorStorage`     | `VectorStorageAdapter` | Yes      | Vector search store for semantic matching (e.g., `InMemoryAdapter`, `QdrantAdapter`)    |
+| `embedder`          | `EmbeddingProvider`    | Yes      | Embedding generation (e.g., `OpenAIEmbedder`)                                           |
+| `config`            | `CacheConfig`          | Yes      | Full cache configuration (Zod-validated)                                                |
+| `costCalculator`    | `CostCalculatorLike`   | No       | Optional cost tracking integration                                                      |
+| `encryptionService` | `EncryptionService`    | No       | Optional encryption for prompts/responses/embeddings                                    |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `get(prompt, options?)` | `Promise<CacheResult>` | Look up a prompt: exact → semantic → miss |
-| `set(prompt, response, options?, metadata?)` | `Promise<CacheEntry>` | Store a response and its embedding |
-| `invalidate(criteria)` | `Promise<InvalidateResult>` | Delete entries matching criteria (useCase, modelVersion, olderThan, etc.) |
-| `healthCheck()` | `Promise<{ storage: HealthStatus; vectorStorage: HealthStatus }>` | Check storage and vector backend health |
+| Method                                       | Returns                                                           | Description                                                               |
+| -------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `get(prompt, options?)`                      | `Promise<CacheResult>`                                            | Look up a prompt: exact → semantic → miss                                 |
+| `set(prompt, response, options?, metadata?)` | `Promise<CacheEntry>`                                             | Store a response and its embedding                                        |
+| `invalidate(criteria)`                       | `Promise<InvalidateResult>`                                       | Delete entries matching criteria (useCase, modelVersion, olderThan, etc.) |
+| `healthCheck()`                              | `Promise<{ storage: HealthStatus; vectorStorage: HealthStatus }>` | Check storage and vector backend health                                   |
 
 ### `CacheOptions`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `useCase` | `string` | Cache segment namespace |
-| `model` | `string` | Model identifier |
-| `modelVersion` | `string` | Specific model version |
-| `generationConfigHash` | `string` | Pre-computed fingerprint (auto-generated if omitted) |
-| `temperature` | `number` | Sampling temperature (affects fingerprint) |
-| `topP` | `number` | Nucleus sampling parameter (affects fingerprint) |
-| `maxTokens` | `number` | Max completion tokens (affects fingerprint) |
-| `systemPrompt` | `string` | System prompt (affects fingerprint) |
-| `tools` | `unknown[]` | Tool definitions (affect fingerprint) |
-| `responseFormat` | `"text" \| "json_object" \| "json_schema"` | Response format (affects fingerprint) |
+| Property               | Type                                       | Description                                          |
+| ---------------------- | ------------------------------------------ | ---------------------------------------------------- |
+| `useCase`              | `string`                                   | Cache segment namespace                              |
+| `model`                | `string`                                   | Model identifier                                     |
+| `modelVersion`         | `string`                                   | Specific model version                               |
+| `generationConfigHash` | `string`                                   | Pre-computed fingerprint (auto-generated if omitted) |
+| `temperature`          | `number`                                   | Sampling temperature (affects fingerprint)           |
+| `topP`                 | `number`                                   | Nucleus sampling parameter (affects fingerprint)     |
+| `maxTokens`            | `number`                                   | Max completion tokens (affects fingerprint)          |
+| `systemPrompt`         | `string`                                   | System prompt (affects fingerprint)                  |
+| `tools`                | `unknown[]`                                | Tool definitions (affect fingerprint)                |
+| `responseFormat`       | `"text" \| "json_object" \| "json_schema"` | Response format (affects fingerprint)                |
 
 ### `CacheResult`
 
@@ -141,61 +141,69 @@ A discriminated union returned by `get()`:
 
 ```typescript
 type CacheResult =
-  | { hit: true; type: "exact" | "semantic"; entry: CacheEntry; confidence?: number; similarity?: number; cachedAt: Date; age: number }
-  | { hit: false; reason: "not_found" | "below_threshold" | "expired" | "dimension_mismatch" };
+  | {
+      hit: true;
+      type: 'exact' | 'semantic';
+      entry: CacheEntry;
+      confidence?: number;
+      similarity?: number;
+      cachedAt: Date;
+      age: number;
+    }
+  | { hit: false; reason: 'not_found' | 'below_threshold' | 'expired' | 'dimension_mismatch' };
 ```
 
 ### `CacheMetadata`
 
 Pass to `set()` to control TTL, sensitivity, and token tracking:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `queryType` | `"factual" \| "creative" \| "analytical"` | Determines TTL from config |
-| `ttl` | `number` | Override TTL in seconds |
-| `sensitive` | `boolean` | Mark entry for encryption and shorter TTL |
-| `tokens` | `{ prompt: number; completion: number }` | Token usage for cost calculation |
+| Property    | Type                                      | Description                               |
+| ----------- | ----------------------------------------- | ----------------------------------------- |
+| `queryType` | `"factual" \| "creative" \| "analytical"` | Determines TTL from config                |
+| `ttl`       | `number`                                  | Override TTL in seconds                   |
+| `sensitive` | `boolean`                                 | Mark entry for encryption and shorter TTL |
+| `tokens`    | `{ prompt: number; completion: number }`  | Token usage for cost calculation          |
 
 ### `InvalidationCriteria`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `useCase` | `string` | Invalidate all entries in a use case |
-| `modelVersion` | `string` | Invalidate by model version |
-| `generationConfigHash` | `string` | Invalidate by fingerprint |
-| `embeddingModel` | `string` | Invalidate by embedding model |
-| `olderThan` | `Date` | Invalidate entries created before this time |
-| `promptHash` | `string` | Invalidate a specific prompt hash |
+| Property               | Type     | Description                                 |
+| ---------------------- | -------- | ------------------------------------------- |
+| `useCase`              | `string` | Invalidate all entries in a use case        |
+| `modelVersion`         | `string` | Invalidate by model version                 |
+| `generationConfigHash` | `string` | Invalidate by fingerprint                   |
+| `embeddingModel`       | `string` | Invalidate by embedding model               |
+| `olderThan`            | `Date`   | Invalidate entries created before this time |
+| `promptHash`           | `string` | Invalidate a specific prompt hash           |
 
 ### Adapters & Embedder
 
-| Export | Description |
-|--------|-------------|
-| `InMemoryAdapter` | In-memory storage/vector adapter with LRU eviction and TTL cleanup |
-| `OpenAIEmbedder` | OpenAI embedding provider with batch processing and retry |
-| `SimilarityMatcher` | Cosine similarity matcher with configurable threshold |
+| Export              | Description                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `InMemoryAdapter`   | In-memory storage/vector adapter with LRU eviction and TTL cleanup |
+| `OpenAIEmbedder`    | OpenAI embedding provider with batch processing and retry          |
+| `SimilarityMatcher` | Cosine similarity matcher with configurable threshold              |
 
 ### Config
 
-| Export | Description |
-|--------|-------------|
-| `CacheConfig` | TypeScript interface for the full configuration tree |
-| `CacheConfigSchema` | Zod schema — use `safeParse` to validate at startup |
+| Export              | Description                                          |
+| ------------------- | ---------------------------------------------------- |
+| `CacheConfig`       | TypeScript interface for the full configuration tree |
+| `CacheConfigSchema` | Zod schema — use `safeParse` to validate at startup  |
 
 ### Utility Functions
 
-| Export | Description |
-|--------|-------------|
-| `buildPromptHash(prompt)` | SHA-256 hex hash of a prompt string |
-| `buildCacheFingerprint(options)` | SHA-256 hash of the generation configuration |
-| `buildExactMatchKey(options)` | Composite key: `promptHash:generationConfigHash` |
+| Export                           | Description                                      |
+| -------------------------------- | ------------------------------------------------ |
+| `buildPromptHash(prompt)`        | SHA-256 hex hash of a prompt string              |
+| `buildCacheFingerprint(options)` | SHA-256 hash of the generation configuration     |
+| `buildExactMatchKey(options)`    | Composite key: `promptHash:generationConfigHash` |
 
 ### Encryption
 
-| Export | Description |
-|--------|-------------|
+| Export              | Description                                                   |
+| ------------------- | ------------------------------------------------------------- |
 | `EncryptionService` | AES-256-GCM encryption for prompts, responses, and embeddings |
-| `EncryptedPayload` | Type for the encrypted output (`{ ciphertext, iv, tag }`) |
+| `EncryptedPayload`  | Type for the encrypted output (`{ ciphertext, iv, tag }`)     |
 
 ## Usage Patterns
 
@@ -203,17 +211,21 @@ Pass to `set()` to control TTL, sensitivity, and token tracking:
 
 ```typescript
 // Each use case has an isolated cache namespace
-await cache.set("classify: spam", { label: "spam" }, {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
-  useCase: "classification",
-});
+await cache.set(
+  'classify: spam',
+  { label: 'spam' },
+  {
+    model: 'gpt-4',
+    modelVersion: 'gpt-4-0613',
+    useCase: 'classification',
+  },
+);
 
 // Same prompt in a different use case will miss
-const result = await cache.get("classify: spam", {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
-  useCase: "summarization",
+const result = await cache.get('classify: spam', {
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-0613',
+  useCase: 'summarization',
 });
 // → { hit: false, reason: "not_found" }
 ```
@@ -222,9 +234,9 @@ const result = await cache.get("classify: spam", {
 
 ```typescript
 const entry = await cache.set(
-  "Patient: John Doe, SSN: 123-45-6789",
+  'Patient: John Doe, SSN: 123-45-6789',
   response,
-  { model: "gpt-4", modelVersion: "gpt-4-0613" },
+  { model: 'gpt-4', modelVersion: 'gpt-4-0613' },
   { sensitive: true, ttl: 600 },
 );
 // Entry gets the config's `sensitive` TTL (600s default)
@@ -235,13 +247,13 @@ const entry = await cache.set(
 
 ```typescript
 // After upgrading from gpt-4 to gpt-4-turbo, invalidate old entries
-const removed = await cache.invalidate({ modelVersion: "gpt-4-0613" });
+const removed = await cache.invalidate({ modelVersion: 'gpt-4-0613' });
 console.log(`Cleared ${removed.total} old model entries`);
 
 // New requests with gpt-4-turbo will generate fresh cache entries
 const result = await cache.get(prompt, {
-  model: "gpt-4",
-  modelVersion: "gpt-4-turbo",
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-turbo',
 });
 ```
 

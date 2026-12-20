@@ -70,7 +70,7 @@ describe('QdrantAdapter', () => {
     upsert: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
     scroll: ReturnType<typeof vi.fn>;
-    search: ReturnType<typeof vi.fn>;
+    query: ReturnType<typeof vi.fn>;
     getCollection: ReturnType<typeof vi.fn>;
   };
 
@@ -83,7 +83,7 @@ describe('QdrantAdapter', () => {
       upsert: vi.fn().mockResolvedValue(undefined),
       delete: vi.fn().mockResolvedValue(undefined),
       scroll: vi.fn().mockResolvedValue({ points: [] }),
-      search: vi.fn().mockResolvedValue([]),
+      query: vi.fn().mockResolvedValue({ points: [] }),
       getCollection: vi.fn().mockResolvedValue({ points_count: 10 }),
     };
 
@@ -162,14 +162,16 @@ describe('QdrantAdapter', () => {
 
   it('should find similar entries', async () => {
     const entry = makeEntry({ useCase: 'qa' });
-    mockClient.search.mockResolvedValueOnce([
-      {
-        id: pointId('key'),
-        score: 0.95,
-        vector: entry.embedding,
-        payload: payloadFromEntry('key', entry),
-      },
-    ]);
+    mockClient.query.mockResolvedValueOnce({
+      points: [
+        {
+          id: pointId('key'),
+          score: 0.95,
+          vector: entry.embedding,
+          payload: payloadFromEntry('key', entry),
+        },
+      ],
+    });
 
     const results = await adapter.findSimilar([1, 0, 0], 0.8, { useCase: 'qa' }, 10);
     expect(results).toHaveLength(1);
