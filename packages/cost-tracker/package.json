@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/llm-cache-cost-tracker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
   "description": "Cost tracking and pricing calculations for llm-cache",
   "type": "module",
