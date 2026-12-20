@@ -13,7 +13,8 @@ describe('Server App', () => {
       vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
         const url =
           typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-        if (url.includes('api.openai.com')) {
+        const parsedUrl = new URL(url);
+        if (parsedUrl.protocol === 'https:' && parsedUrl.hostname === 'api.openai.com') {
           return new Response(
             JSON.stringify({ data: [{ embedding: new Array(1536).fill(0.1) }] }),
             { status: 200, headers: { 'Content-Type': 'application/json' } },
