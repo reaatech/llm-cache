@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/llm-cache",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
   "description": "Core caching engine for llm-cache — semantic and exact-match caching with embedding-based similarity",
   "type": "module",
