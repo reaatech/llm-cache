@@ -1,148 +1,200 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [main, develop]
   push:
-    branches: [main, develop]
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
-  NODE_VERSION: '20'
+  NODE_VERSION: "26"
 
 jobs:
-  lint-and-typecheck:
-    name: Lint & Type Check
+  lint:
+    name: Lint & Format
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - name: Validate changesets
+        run: pnpm exec changeset status --since=origin/main --allow-no-changes
 
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Type check
-        run: pnpm typecheck
-
-  security:
-    name: Security Scan
+  typecheck:
+    name: Type Check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: lint
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Dependency audit
-        run: pnpm audit --audit-level=high
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - name: Smoke-test packed packages
+        if: hashFiles('scripts/smoke-packed.mjs') != ''
+        run: pnpm smoke:packed
 
   test:
-    name: Test
+    name: Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck]
+    timeout-minutes: 20
+    needs: lint
     strategy:
       fail-fast: false
       matrix:
-        node-version: ['20', '22']
-        package:
-          - packages/core
-          - packages/adapters/redis
-          - packages/adapters/dynamodb
-          - packages/adapters/qdrant
-          - packages/cost-tracker
-          - packages/observability
-          - packages/server
+        node-version: ["22.18", "24", "26"]
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Test ${{ matrix.package }}
-        run: pnpm --filter ${{ matrix.package }} test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test
 
   coverage:
     name: Coverage
     runs-on: ubuntu-latest
-    needs: [test]
+    timeout-minutes: 20
+    needs: lint
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-reports
+          path: packages/*/coverage
+          retention-days: 7
+      - name: Post coverage summary
+        run: |
+          echo '## Test Coverage Summary' >> "$GITHUB_STEP_SUMMARY"
+          for pkg in packages/*/coverage/coverage-summary.json; do
+            if [ -f "$pkg" ]; then
+              name=$(basename "$(dirname "$(dirname "$pkg")")")
+              lines=$(jq -r '.total.lines.pct // "N/A"' "$pkg")
+              funcs=$(jq -r '.total.functions.pct // "N/A"' "$pkg")
+              branches=$(jq -r '.total.branches.pct // "N/A"' "$pkg")
+              echo "| $name | $lines% | $funcs% | $branches% |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
 
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Build packages
-        run: pnpm build
-
-      - name: Run coverage (core)
-        run: pnpm --filter @reaatech/llm-cache test:coverage
-
-      - name: Run coverage (cost-tracker)
-        run: pnpm --filter @reaatech/llm-cache-cost-tracker test:coverage
-
-      - name: Run coverage (observability)
-        run: pnpm --filter @reaatech/llm-cache-observability test:coverage
-
-  build:
-    name: Build All Packages
+  security:
+    name: Repository Security Scan
     runs-on: ubuntu-latest
-    needs: [test]
+    timeout-minutes: 15
+    needs: lint
+    permissions:
+      contents: read
+      security-events: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit --audit-level=low
+      - name: Scan repository dependencies and configuration
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          version: v0.77.0
+          scan-ref: .
+          skip-dirs: "**/node_modules"
+          format: sarif
+          output: trivy-repository-results.sarif
+          severity: LOW,MEDIUM,HIGH,CRITICAL
+          exit-code: "1"
+      - name: Upload repository scan results
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        with:
+          sarif_file: trivy-repository-results.sarif
 
-      - name: Install dependencies
-        run: pnpm install
+  docker:
+    name: Docker Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [typecheck, test, coverage, security]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose config
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./packages/server/Dockerfile
+          push: false
+          load: true
+          tags: llm-cache:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Scan runtime image for fixable vulnerabilities
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.77.0 image --scanners vuln --ignore-unfixed
+          --severity LOW,MEDIUM,HIGH,CRITICAL --exit-code 1 llm-cache:ci
+      - name: Verify non-root runtime and health
+        run: |
+          test "$(docker image inspect llm-cache:ci --format '{{.Config.User}}')" = "1001"
+          docker run -d --name llm-cache-ci -e STORAGE_ADAPTER=memory -e VECTOR_STORAGE_ADAPTER=memory llm-cache:ci
+          for attempt in {1..30}; do
+            status=$(docker inspect llm-cache-ci --format '{{.State.Health.Status}}' 2>/dev/null || true)
+            if [ "$status" = "healthy" ]; then break; fi
+            if ! docker ps -q --filter name=llm-cache-ci | grep -q .; then docker logs llm-cache-ci; exit 1; fi
+            sleep 2
+          done
+          test "$(docker inspect llm-cache-ci --format '{{.State.Health.Status}}')" = "healthy"
+          docker stop llm-cache-ci
 
-      - name: Build all packages
-        run: pnpm build
+  all-checks:
+    name: All Checks Passed
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, test, coverage, security, docker]
+    if: always()
+    steps:
+      - run: |
+          check() {
+            if [ "$1" != "success" ]; then
+              echo "$2 did not succeed: $1"
+              exit 1
+            fi
+          }
+          check '${{ needs.lint.result }}' 'Lint & Format'
+          check '${{ needs.typecheck.result }}' 'Type Check'
+          check '${{ needs.test.result }}' 'Test'
+          check '${{ needs.coverage.result }}' 'Coverage'
+          check '${{ needs.security.result }}' 'Security'
+          check '${{ needs.docker.result }}' 'Docker'
+          echo "All checks passed!"

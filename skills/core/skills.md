@@ -101,12 +101,12 @@ export class CacheEngine {
         embeddingDimensions: this.config.embedding.dimensions,
       },
       this.config.similarity.threshold,
-      this.config.similarity.maxResults
+      this.config.similarity.maxResults,
     );
 
     const bestMatch = similarEntries.find(
       (entry) =>
-        entry.similarity >= this.config.similarity.threshold && !this.isExpired(entry.entry)
+        entry.similarity >= this.config.similarity.threshold && !this.isExpired(entry.entry),
     );
 
     if (bestMatch) {
@@ -170,7 +170,7 @@ export class SimilarityMatcher {
     embedding: number[],
     filters: VectorSearchFilters,
     threshold: number,
-    limit: number = 10
+    limit: number = 10,
   ): Promise<SimilarityResult[]> {
     // Delegate to Qdrant vector storage backend which uses HNSW
     // for approximate nearest neighbor search. This is O(log N) instead of O(N).

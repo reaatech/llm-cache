@@ -85,7 +85,7 @@ class SimilarityMatcher {
     embedding: number[],
     useCase: string,
     modelVersion: string,
-    limit?: number
+    limit?: number,
   ): Promise<SimilarityResult[]>;
 
   private calculateCosineSimilarity(a: number[], b: number[]): number;
@@ -127,7 +127,7 @@ class OpenAIEmbedder implements EmbeddingProvider {
 - Rate limiting and retry logic
 - Fallback mechanisms
 
-#### EmbeddingCache *(planned for future release — currently inlined in OpenAIEmbedder)*
+#### EmbeddingCache _(planned for future release — currently inlined in OpenAIEmbedder)_
 
 ```typescript
 class EmbeddingCache {
@@ -175,7 +175,7 @@ interface VectorStorageAdapter extends StorageAdapter {
     embedding: number[],
     threshold: number,
     filters: VectorSearchFilters,
-    limit?: number
+    limit?: number,
   ): Promise<SimilarityResult[]>;
 }
 
@@ -331,7 +331,7 @@ class MetricsCollector {
 - Error rates by operation
 - Model version distribution
 
-#### DistributedTracing *(planned for future release)*
+#### DistributedTracing _(planned for future release)_
 
 ```typescript
 class DistributedTracing {
@@ -718,7 +718,7 @@ The Docker, Kubernetes, and Helm configurations described below apply to the `@r
 
 ```yaml
 # docker-compose.yml
-version: '3.8'
+version: "3.8"
 services:
   llm-cache:
     image: reiatech/llm-cache:latest
@@ -754,9 +754,9 @@ spec:
           image: reiatech/llm-cache:latest
           env:
             - name: STORAGE_ADAPTER
-              value: 'dynamodb'
+              value: "dynamodb"
             - name: DYNAMODB_TABLE
-              value: 'llm-cache-global'
+              value: "llm-cache-global"
             - name: REGION
               valueFrom:
                 fieldRef:
@@ -913,7 +913,7 @@ export default function () {
 
 ## Error Handling
 
-### Circuit Breaker Pattern *(planned for future release)*
+### Circuit Breaker Pattern _(planned for future release)_
 
 ```typescript
 class CircuitBreaker {
@@ -992,7 +992,7 @@ class AlternativeVectorDBAdapter implements VectorStorageAdapter {
     embedding: number[],
     threshold: number,
     filters: VectorSearchFilters,
-    limit?: number
+    limit?: number,
   ): Promise<SimilarityResult[]> {
     // Alternative implementations for users with existing Pinecone/Weaviate infrastructure
     // Same HNSW approximate nearest neighbor performance characteristics

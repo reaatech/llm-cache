@@ -151,7 +151,7 @@ New agent skills can be added by:
 - **Main Branch**: `main` - Production-ready code
 - **Development Branch**: `develop` - Integration branch
 - **Feature Branches**: `feature/<scope>/<description>` where scope is a package name (e.g., `feature/core/ttl-strategy`, `feature/adapters-redis/cluster-support`)
-- **Release Tags**: `v<major>.<minor>.<patch>`
+- **Release Tags**: `<package-name>@<version>` through Changesets and the OIDC release workflow
 
 ## Quality Metrics
 

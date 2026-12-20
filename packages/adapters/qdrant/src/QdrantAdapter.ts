@@ -3,6 +3,7 @@ import type {
   CacheEntry,
   HealthStatus,
   InvalidationCriteria,
+  JsonValue,
   SimilarityResult,
   StorageStats,
   VectorSearchFilters,
@@ -212,8 +213,8 @@ export class QdrantAdapter implements VectorStorageAdapter {
       });
     }
 
-    const result = await this.client.search(this.config.collectionName, {
-      vector: embedding,
+    const { points } = await this.client.query(this.config.collectionName, {
+      query: embedding,
       limit,
       score_threshold: threshold,
       filter: mustConditions.length > 0 ? { must: mustConditions } : undefined,
@@ -221,7 +222,7 @@ export class QdrantAdapter implements VectorStorageAdapter {
       with_vector: true,
     });
 
-    return result
+    return points
       .map((hit) => ({
         entry: this.deserializeEntry(hit.payload ?? {}, (hit.vector as number[]) ?? []),
         similarity: hit.score,
@@ -375,7 +376,7 @@ export class QdrantAdapter implements VectorStorageAdapter {
   private deserializeEntry(payload: Record<string, unknown>, vector: number[]): CacheEntry {
     const metadata = payload.metadata as Record<string, unknown>;
 
-    let response: unknown = null;
+    let response: JsonValue = null;
     try {
       response = JSON.parse(String(payload.response));
     } catch {

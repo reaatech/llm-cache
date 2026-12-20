@@ -41,6 +41,9 @@ pnpm-debug.log*
 # Testing
 .nyc_output/
 
+# Turbo cache
+.turbo/
+
 # Misc
 .cache/
 temp/

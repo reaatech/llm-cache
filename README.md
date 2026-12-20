@@ -68,28 +68,28 @@ pnpm typecheck
 ## Quick Start
 
 ```typescript
-import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from "@reaatech/llm-cache";
+import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from '@reaatech/llm-cache';
 
 const cache = new CacheEngine({
   storage: new InMemoryAdapter(),
   vectorStorage: new InMemoryAdapter(),
   embedder: new OpenAIEmbedder({
-    provider: "openai",
-    model: "text-embedding-3-small",
+    provider: 'openai',
+    model: 'text-embedding-3-small',
     dimensions: 1536,
     apiKey: process.env.OPENAI_API_KEY,
   }),
   config: {
-    storage: { adapter: "memory" },
-    vectorStorage: { adapter: "memory" },
+    storage: { adapter: 'memory' },
+    vectorStorage: { adapter: 'memory' },
     embedding: {
-      provider: "openai",
-      model: "text-embedding-3-small",
+      provider: 'openai',
+      model: 'text-embedding-3-small',
       dimensions: 1536,
       batchSize: 100,
       maxRetries: 3,
     },
-    similarity: { threshold: 0.8, metric: "cosine", maxResults: 10 },
+    similarity: { threshold: 0.8, metric: 'cosine', maxResults: 10 },
     ttl: {
       default: 3600,
       factual: 1800,
@@ -98,30 +98,30 @@ const cache = new CacheEngine({
       sensitive: 600,
       byUseCase: {},
     },
-    segmentation: { enabled: true, defaultUseCase: "general" },
-    cost: { enabled: true, currency: "USD" },
-    observability: { metrics: true, tracing: false, logging: "info" },
+    segmentation: { enabled: true, defaultUseCase: 'general' },
+    cost: { enabled: true, currency: 'USD' },
+    observability: { metrics: true, tracing: false, logging: 'info' },
   },
 });
 
 // Store a response
 await cache.set(
-  "What is TypeScript?",
-  { choices: [{ message: { content: "A typed superset of JavaScript" } }] },
-  { model: "gpt-4", modelVersion: "gpt-4-0613" },
+  'What is TypeScript?',
+  { choices: [{ message: { content: 'A typed superset of JavaScript' } }] },
+  { model: 'gpt-4', modelVersion: 'gpt-4-0613' },
 );
 
 // Exact match — < 1ms
-const exact = await cache.get("What is TypeScript?", {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
+const exact = await cache.get('What is TypeScript?', {
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-0613',
 });
 // → { hit: true, type: "exact", entry: {...} }
 
 // Semantic match — < 50ms with Qdrant
-const semantic = await cache.get("Tell me about TypeScript", {
-  model: "gpt-4",
-  modelVersion: "gpt-4-0613",
+const semantic = await cache.get('Tell me about TypeScript', {
+  model: 'gpt-4',
+  modelVersion: 'gpt-4-0613',
 });
 // → { hit: true, type: "semantic", confidence: 0.92, entry: {...} }
 ```
@@ -129,9 +129,10 @@ const semantic = await cache.get("Tell me about TypeScript", {
 ### Server Usage (Docker)
 
 ```bash
-docker compose up
+LLM_CACHE_API_KEY=local-development-secret HOST=0.0.0.0 docker compose up
 
 curl -X POST http://localhost:3000/cache/get \
+  -H "Authorization: Bearer local-development-secret" \
   -H "Content-Type: application/json" \
   -d '{"prompt": "What is TypeScript?", "options": {"model": "gpt-4", "modelVersion": "gpt-4-0613"}}'
 ```
@@ -140,15 +141,15 @@ See the [`examples/`](examples/) directory for end-to-end examples with Redis, Q
 
 ## Packages
 
-| Package | Description |
-| ------- | ----------- |
-| [`@reaatech/llm-cache`](./packages/core) | Core caching engine, adapters (InMemory), embedder (OpenAI), similarity matcher, and all shared types |
-| [`@reaatech/llm-cache-adapters-redis`](./packages/adapters/redis) | Redis storage adapter with automatic TTL, connection pooling, and batch operations |
-| [`@reaatech/llm-cache-adapters-dynamodb`](./packages/adapters/dynamodb) | DynamoDB adapter with native TTL, GSIs for metadata queries, and batch operations |
-| [`@reaatech/llm-cache-adapters-qdrant`](./packages/adapters/qdrant) | Qdrant vector database adapter for low-latency semantic search via HNSW |
-| [`@reaatech/llm-cache-cost-tracker`](./packages/cost-tracker) | Cost calculator with built-in pricing for 40+ models and savings computation |
-| [`@reaatech/llm-cache-observability`](./packages/observability) | Structured JSON logger with PII redaction and Prometheus metrics collector |
-| [`@reaatech/llm-cache-server`](./packages/server) | HTTP server wrapper with configurable storage and vector adapters |
+| Package                                                                 | Description                                                                                           |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [`@reaatech/llm-cache`](./packages/core)                                | Core caching engine, adapters (InMemory), embedder (OpenAI), similarity matcher, and all shared types |
+| [`@reaatech/llm-cache-adapters-redis`](./packages/adapters/redis)       | Redis storage adapter with automatic TTL, connection pooling, and batch operations                    |
+| [`@reaatech/llm-cache-adapters-dynamodb`](./packages/adapters/dynamodb) | DynamoDB adapter with native TTL, GSIs for metadata queries, and batch operations                     |
+| [`@reaatech/llm-cache-adapters-qdrant`](./packages/adapters/qdrant)     | Qdrant vector database adapter for low-latency semantic search via HNSW                               |
+| [`@reaatech/llm-cache-cost-tracker`](./packages/cost-tracker)           | Cost calculator with built-in pricing for 40+ models and savings computation                          |
+| [`@reaatech/llm-cache-observability`](./packages/observability)         | Structured JSON logger with PII redaction and Prometheus metrics collector                            |
+| [`@reaatech/llm-cache-server`](./packages/server)                       | HTTP server wrapper with configurable storage and vector adapters                                     |
 
 ## Architecture
 
@@ -180,21 +181,24 @@ CacheEngine
 
 See [`.env.example`](.env.example) for the full annotated configuration reference. Core environment variables:
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `OPENAI_API_KEY` | OpenAI API key for embeddings | — |
-| `STORAGE_ADAPTER` | Metadata storage backend (`memory`, `redis`, `dynamodb`) | `memory` |
-| `VECTOR_STORAGE_ADAPTER` | Vector search backend (`memory`, `qdrant`) | `memory` |
-| `SIMILARITY_THRESHOLD` | Cosine similarity threshold (0.0–1.0) | `0.8` |
-| `TTL_DEFAULT` | Default cache TTL in seconds | `3600` |
-| `LLM_CACHE_API_KEY` | API key for server authentication | — |
-| `PORT` | HTTP server port | `3000` |
+| Variable                    | Description                                              | Default                   |
+| --------------------------- | -------------------------------------------------------- | ------------------------- |
+| `OPENAI_API_KEY`            | OpenAI API key for embeddings                            | —                         |
+| `STORAGE_ADAPTER`           | Metadata storage backend (`memory`, `redis`, `dynamodb`) | `memory`                  |
+| `VECTOR_STORAGE_ADAPTER`    | Vector search backend (`memory`, `qdrant`)               | `memory`                  |
+| `SIMILARITY_THRESHOLD`      | Cosine similarity threshold (0.0–1.0)                    | `0.8`                     |
+| `TTL_DEFAULT`               | Default cache TTL in seconds                             | `3600`                    |
+| `HOST`                      | HTTP bind address; non-loopback requires an API key      | `127.0.0.1`               |
+| `LLM_CACHE_ALLOWED_HOSTS`   | Additional comma-separated Host header names             | loopback names            |
+| `LLM_CACHE_ALLOWED_ORIGINS` | Comma-separated allowed browser origins                  | —                         |
+| `LLM_CACHE_API_KEY`         | API key for server authentication                        | required for non-loopback |
+| `PORT`                      | HTTP server port                                         | `3000`                    |
 
 ## Operational Notes
 
 - **DynamoDB TTL** — Enable native TTL on the `expiresAtEpoch` attribute (override via the `ttlAttribute` adapter option).
 - **Qdrant eviction** — The adapter does not auto-evict expired points. Run `cache.invalidate({ olderThan })` periodically.
-- **Server authentication** — Set `LLM_CACHE_API_KEY` before exposing the server beyond a trusted network.
+- **Server authentication** — The server binds to `127.0.0.1` by default. Non-loopback binds require `LLM_CACHE_API_KEY`; configure Host/Origin allowlists when exposing browser-accessible deployments.
 - **Pricing data** — Pricing in `@reaatech/llm-cache-cost-tracker` is provided as reference and may lag provider price changes.
 - **Redis SCAN queries** — `findByUseCase`, `findByModelVersion`, and `invalidateByCriteria` walk the keyspace via `SCAN` (O(N)). Avoid calling on hot paths.
 

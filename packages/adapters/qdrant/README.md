@@ -28,12 +28,12 @@ pnpm add @reaatech/llm-cache-adapters-qdrant
 ## Quick Start
 
 ```typescript
-import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from "@reaatech/llm-cache";
-import { QdrantAdapter } from "@reaatech/llm-cache-adapters-qdrant";
+import { CacheEngine, InMemoryAdapter, OpenAIEmbedder } from '@reaatech/llm-cache';
+import { QdrantAdapter } from '@reaatech/llm-cache-adapters-qdrant';
 
 const vectorStorage = new QdrantAdapter({
-  url: "http://localhost:6333",
-  collectionName: "llm-cache",
+  url: 'http://localhost:6333',
+  collectionName: 'llm-cache',
   vectorSize: 1536,
 });
 await vectorStorage.connect();
@@ -42,12 +42,14 @@ const cache = new CacheEngine({
   storage: new InMemoryAdapter(), // or RedisAdapter / DynamoDBAdapter
   vectorStorage,
   embedder: new OpenAIEmbedder({
-    provider: "openai",
-    model: "text-embedding-3-small",
+    provider: 'openai',
+    model: 'text-embedding-3-small',
     dimensions: 1536,
     apiKey: process.env.OPENAI_API_KEY,
   }),
-  config: { /* ... */ },
+  config: {
+    /* ... */
+  },
 });
 ```
 
@@ -58,11 +60,11 @@ const cache = new CacheEngine({
 Implements `VectorStorageAdapter` from `@reaatech/llm-cache`.
 
 ```typescript
-import { QdrantAdapter } from "@reaatech/llm-cache-adapters-qdrant";
+import { QdrantAdapter } from '@reaatech/llm-cache-adapters-qdrant';
 
 const adapter = new QdrantAdapter({
-  url: "http://localhost:6333",
-  collectionName: "llm-cache",
+  url: 'http://localhost:6333',
+  collectionName: 'llm-cache',
   vectorSize: 1536,
 });
 await adapter.connect();
@@ -70,45 +72,45 @@ await adapter.connect();
 
 #### `QdrantAdapterConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `url` | `string` | (required) | Qdrant server URL |
-| `collectionName` | `string` | (required) | Collection name (created on first `connect()`) |
-| `vectorSize` | `number` | (required) | Embedding vector dimensions (e.g., 1536 for `text-embedding-3-small`) |
-| `apiKey` | `string` | — | Qdrant API key for authentication |
-| `distance` | `"Cosine" \| "Euclid" \| "Dot"` | `"Cosine"` | Distance metric for vector similarity |
-| `scrollPageSize` | `number` | `256` | Page size for paginated scroll operations |
+| Property         | Type                            | Default    | Description                                                           |
+| ---------------- | ------------------------------- | ---------- | --------------------------------------------------------------------- |
+| `url`            | `string`                        | (required) | Qdrant server URL                                                     |
+| `collectionName` | `string`                        | (required) | Collection name (created on first `connect()`)                        |
+| `vectorSize`     | `number`                        | (required) | Embedding vector dimensions (e.g., 1536 for `text-embedding-3-small`) |
+| `apiKey`         | `string`                        | —          | Qdrant API key for authentication                                     |
+| `distance`       | `"Cosine" \| "Euclid" \| "Dot"` | `"Cosine"` | Distance metric for vector similarity                                 |
+| `scrollPageSize` | `number`                        | `256`      | Page size for paginated scroll operations                             |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `connect()` | `Promise<void>` | Create collection and payload indexes if they don't exist |
-| `disconnect()` | `Promise<void>` | Reset initialized state (client stays open) |
-| `get(key)` | `Promise<CacheEntry \| null>` | Retrieve a point by deterministic UUID and deserialize |
-| `set(key, entry)` | `Promise<void>` | Upsert a point with embedding vector and payload |
-| `delete(key)` | `Promise<boolean>` | Delete a point by deterministic UUID |
-| `exists(key)` | `Promise<boolean>` | Check if a point exists |
-| `getBatch(keys)` | `Promise<(CacheEntry \| null)[]>` | Batch retrieve multiple points |
-| `setBatch(items)` | `Promise<void>` | Batch upsert multiple points |
-| `deleteBatch(keys)` | `Promise<number>` | Batch delete multiple points |
-| `findSimilar(embedding, threshold, filters, limit?)` | `Promise<SimilarityResult[]>` | Semantic search with metadata filtering |
-| `findByUseCase(useCase, limit?)` | `Promise<CacheEntry[]>` | Scroll entries filtered by use case |
-| `findByModelVersion(modelVersion, limit?)` | `Promise<CacheEntry[]>` | Scroll entries filtered by model version |
-| `invalidateByCriteria(criteria)` | `Promise<number>` | Paginated scroll + batch delete (refuses empty criteria) |
-| `getStats()` | `Promise<StorageStats>` | Get `points_count` from collection info |
-| `healthCheck()` | `Promise<HealthStatus>` | Call `getCollections()` and report status |
+| Method                                               | Returns                           | Description                                               |
+| ---------------------------------------------------- | --------------------------------- | --------------------------------------------------------- |
+| `connect()`                                          | `Promise<void>`                   | Create collection and payload indexes if they don't exist |
+| `disconnect()`                                       | `Promise<void>`                   | Reset initialized state (client stays open)               |
+| `get(key)`                                           | `Promise<CacheEntry \| null>`     | Retrieve a point by deterministic UUID and deserialize    |
+| `set(key, entry)`                                    | `Promise<void>`                   | Upsert a point with embedding vector and payload          |
+| `delete(key)`                                        | `Promise<boolean>`                | Delete a point by deterministic UUID                      |
+| `exists(key)`                                        | `Promise<boolean>`                | Check if a point exists                                   |
+| `getBatch(keys)`                                     | `Promise<(CacheEntry \| null)[]>` | Batch retrieve multiple points                            |
+| `setBatch(items)`                                    | `Promise<void>`                   | Batch upsert multiple points                              |
+| `deleteBatch(keys)`                                  | `Promise<number>`                 | Batch delete multiple points                              |
+| `findSimilar(embedding, threshold, filters, limit?)` | `Promise<SimilarityResult[]>`     | Semantic search with metadata filtering                   |
+| `findByUseCase(useCase, limit?)`                     | `Promise<CacheEntry[]>`           | Scroll entries filtered by use case                       |
+| `findByModelVersion(modelVersion, limit?)`           | `Promise<CacheEntry[]>`           | Scroll entries filtered by model version                  |
+| `invalidateByCriteria(criteria)`                     | `Promise<number>`                 | Paginated scroll + batch delete (refuses empty criteria)  |
+| `getStats()`                                         | `Promise<StorageStats>`           | Get `points_count` from collection info                   |
+| `healthCheck()`                                      | `Promise<HealthStatus>`           | Call `getCollections()` and report status                 |
 
 ### `VectorSearchFilters`
 
 Pass to `findSimilar()` to narrow semantic search results:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `useCase` | `string` | Filter to a specific use case |
-| `modelVersion` | `string` | Filter to a specific model version |
+| Property               | Type     | Description                                        |
+| ---------------------- | -------- | -------------------------------------------------- |
+| `useCase`              | `string` | Filter to a specific use case                      |
+| `modelVersion`         | `string` | Filter to a specific model version                 |
 | `generationConfigHash` | `string` | Filter to a specific generation config fingerprint |
-| `embeddingModel` | `string` | Filter to a specific embedding model |
+| `embeddingModel`       | `string` | Filter to a specific embedding model               |
 
 ## Usage Patterns
 
@@ -116,13 +118,13 @@ Pass to `findSimilar()` to narrow semantic search results:
 
 ```typescript
 const results = await adapter.findSimilar(
-  embedding,           // query vector
-  0.8,                 // cosine similarity threshold
+  embedding, // query vector
+  0.8, // cosine similarity threshold
   {
-    useCase: "qa",
-    modelVersion: "gpt-4-0613",
+    useCase: 'qa',
+    modelVersion: 'gpt-4-0613',
   },
-  10                   // max results
+  10, // max results
 );
 
 for (const { entry, similarity } of results) {
@@ -134,8 +136,8 @@ for (const { entry, similarity } of results) {
 
 ```typescript
 const adapter = new QdrantAdapter({
-  url: "https://qdrant.example.com",
-  collectionName: "llm-cache",
+  url: 'https://qdrant.example.com',
+  collectionName: 'llm-cache',
   vectorSize: 1536,
   apiKey: process.env.QDRANT_API_KEY,
 });
@@ -145,10 +147,10 @@ const adapter = new QdrantAdapter({
 
 ```typescript
 const adapter = new QdrantAdapter({
-  url: "http://localhost:6333",
-  collectionName: "llm-cache",
+  url: 'http://localhost:6333',
+  collectionName: 'llm-cache',
   vectorSize: 1536,
-  distance: "Dot", // Cosine | Euclid | Dot
+  distance: 'Dot', // Cosine | Euclid | Dot
 });
 ```
 

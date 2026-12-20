@@ -5,7 +5,7 @@ import type {
   StorageAdapter,
   StorageStats,
 } from '@reaatech/llm-cache';
-import { type RedisClientType, createClient } from 'redis';
+import { createClient, type RedisClientType } from 'redis';
 
 export interface RedisAdapterConfig {
   url: string;
@@ -147,7 +147,7 @@ export class RedisAdapter implements StorageAdapter {
     const pattern = `${this.keyPrefix}*`;
     const entries: CacheEntry[] = [];
 
-    for await (const key of this.client.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+    for await (const key of this.scanKeys(pattern)) {
       const data = await this.client.get(key);
       if (!data) continue;
 
@@ -170,7 +170,7 @@ export class RedisAdapter implements StorageAdapter {
     const pattern = `${this.keyPrefix}*`;
     const entries: CacheEntry[] = [];
 
-    for await (const key of this.client.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+    for await (const key of this.scanKeys(pattern)) {
       const data = await this.client.get(key);
       if (!data) continue;
 
@@ -193,7 +193,7 @@ export class RedisAdapter implements StorageAdapter {
     let count = 0;
     const pattern = `${this.keyPrefix}*`;
 
-    for await (const key of this.client.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+    for await (const key of this.scanKeys(pattern)) {
       const data = await this.client.get(key);
       if (!data) continue;
 
@@ -263,6 +263,12 @@ export class RedisAdapter implements StorageAdapter {
 
   private buildKey(key: string): string {
     return `${this.keyPrefix}${key}`;
+  }
+
+  private async *scanKeys(pattern: string): AsyncGenerator<string> {
+    for await (const keys of this.client.scanIterator({ MATCH: pattern, COUNT: 100 })) {
+      for (const key of keys) yield key;
+    }
   }
 
   private isExpired(entry: CacheEntry): boolean {

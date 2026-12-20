@@ -52,17 +52,17 @@ docker compose up
 ### Programmatic
 
 ```typescript
-import { createApp, main } from "@reaatech/llm-cache-server";
+import { createApp, main } from '@reaatech/llm-cache-server';
 
 // Option A: start the default server
 main().catch(console.error);
 
 // Option B: create the app and customize
 const app = await createApp();
-app.server.listen(3000, () => console.log("Listening on :3000"));
+app.server.listen(3000, () => console.log('Listening on :3000'));
 
 // Graceful shutdown
-process.on("SIGTERM", () => app.shutdown().then(() => process.exit(0)));
+process.on('SIGTERM', () => app.shutdown().then(() => process.exit(0)));
 ```
 
 ## API Reference
@@ -72,17 +72,17 @@ process.on("SIGTERM", () => app.shutdown().then(() => process.exit(0)));
 Creates a fully configured HTTP server with cache engine, storage adapters, and embedder. Configuration is loaded from environment variables via `loadConfig()`.
 
 ```typescript
-import { createApp } from "@reaatech/llm-cache-server";
+import { createApp } from '@reaatech/llm-cache-server';
 
 const app = await createApp();
 ```
 
 #### `App`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `server` | `http.Server` | Node.js HTTP server |
-| `cache` | `CacheEngine` | The configured cache engine instance |
+| Property   | Type                  | Description                                               |
+| ---------- | --------------------- | --------------------------------------------------------- |
+| `server`   | `http.Server`         | Node.js HTTP server                                       |
+| `cache`    | `CacheEngine`         | The configured cache engine instance                      |
 | `shutdown` | `() => Promise<void>` | Graceful shutdown — closes server and storage connections |
 
 ### `main(): Promise<void>`
@@ -94,7 +94,7 @@ Convenience function that calls `createApp()`, starts listening on the configure
 Loads and validates configuration from environment variables. Returns the full `ServerConfig` object.
 
 ```typescript
-import { loadConfig } from "@reaatech/llm-cache-server";
+import { loadConfig } from '@reaatech/llm-cache-server';
 
 const config = loadConfig();
 // → { port: 3000, storageAdapter: "redis", vectorStorageAdapter: "qdrant", ... }
@@ -102,35 +102,35 @@ const config = loadConfig();
 
 ### `ServerConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `port` | `number` | `3000` | HTTP server port |
-| `storageAdapter` | `"memory" \| "redis" \| "dynamodb"` | `"memory"` | Exact-match storage backend |
-| `vectorStorageAdapter` | `"memory" \| "qdrant"` | `"memory"` | Semantic search backend |
-| `redisUrl` | `string` | — | Redis connection URL |
-| `dynamodbRegion` | `string` | — | AWS region for DynamoDB |
-| `dynamodbTable` | `string` | — | DynamoDB table name |
-| `dynamodbEndpoint` | `string` | — | DynamoDB endpoint override |
-| `qdrantUrl` | `string` | — | Qdrant server URL |
-| `qdrantCollection` | `string` | — | Qdrant collection name |
-| `qdrantApiKey` | `string` | — | Qdrant API key |
-| `openaiApiKey` | `string` | (required) | OpenAI API key for embeddings |
-| `openaiOrganization` | `string` | — | OpenAI organization ID |
-| `apiKey` | `string` | — | Bearer token for server authentication |
-| `maxBodyBytes` | `number` | `1048576` | Max request body size in bytes |
-| `cacheConfig` | `CacheConfig` | (see env vars) | Full cache configuration object |
+| Property               | Type                                | Default        | Description                            |
+| ---------------------- | ----------------------------------- | -------------- | -------------------------------------- |
+| `port`                 | `number`                            | `3000`         | HTTP server port                       |
+| `storageAdapter`       | `"memory" \| "redis" \| "dynamodb"` | `"memory"`     | Exact-match storage backend            |
+| `vectorStorageAdapter` | `"memory" \| "qdrant"`              | `"memory"`     | Semantic search backend                |
+| `redisUrl`             | `string`                            | —              | Redis connection URL                   |
+| `dynamodbRegion`       | `string`                            | —              | AWS region for DynamoDB                |
+| `dynamodbTable`        | `string`                            | —              | DynamoDB table name                    |
+| `dynamodbEndpoint`     | `string`                            | —              | DynamoDB endpoint override             |
+| `qdrantUrl`            | `string`                            | —              | Qdrant server URL                      |
+| `qdrantCollection`     | `string`                            | —              | Qdrant collection name                 |
+| `qdrantApiKey`         | `string`                            | —              | Qdrant API key                         |
+| `openaiApiKey`         | `string`                            | (required)     | OpenAI API key for embeddings          |
+| `openaiOrganization`   | `string`                            | —              | OpenAI organization ID                 |
+| `apiKey`               | `string`                            | —              | Bearer token for server authentication |
+| `maxBodyBytes`         | `number`                            | `1048576`      | Max request body size in bytes         |
+| `cacheConfig`          | `CacheConfig`                       | (see env vars) | Full cache configuration object        |
 
 ### REST Endpoints
 
-| Method | Path | Auth | Description |
-|--------|------|------|-------------|
-| `GET` | `/health` | No | Liveness probe — always returns 200 |
-| `GET` | `/ready` | No | Readiness probe — checks storage and vector backend health |
-| `POST` | `/cache/get` | Yes | Lookup a prompt; returns `CacheResult` |
-| `POST` | `/cache/set` | Yes | Store a response; returns `{ id, cached }` |
-| `POST` | `/cache/invalidate` | Yes | Invalidate cache entries by criteria |
-| `GET` | `/metrics` | Yes | Prometheus text or JSON metrics snapshot |
-| `GET` | `/stats` | Yes | Storage and vector adapter stats |
+| Method | Path                | Auth | Description                                                |
+| ------ | ------------------- | ---- | ---------------------------------------------------------- |
+| `GET`  | `/health`           | No   | Liveness probe — always returns 200                        |
+| `GET`  | `/ready`            | No   | Readiness probe — checks storage and vector backend health |
+| `POST` | `/cache/get`        | Yes  | Lookup a prompt; returns `CacheResult`                     |
+| `POST` | `/cache/set`        | Yes  | Store a response; returns `{ id, cached }`                 |
+| `POST` | `/cache/invalidate` | Yes  | Invalidate cache entries by criteria                       |
+| `GET`  | `/metrics`          | Yes  | Prometheus text or JSON metrics snapshot                   |
+| `GET`  | `/stats`            | Yes  | Storage and vector adapter stats                           |
 
 ### `POST /cache/get`
 
@@ -146,6 +146,7 @@ const config = loadConfig();
 ```
 
 Response (hit):
+
 ```json
 { "hit": true, "type": "exact", "entry": { /* CacheEntry */ }, "confidence": 1.0 }
 ```
@@ -170,6 +171,7 @@ Response (hit):
 ```
 
 Response:
+
 ```json
 { "total": 42, "storage": 42, "vectorStorage": 0 }
 ```
@@ -178,31 +180,31 @@ Response:
 
 All environment variables used by the server. See [`.env.example`](../../.env.example) for the complete annotated reference.
 
-| Variable | Required | Default | Adapters |
-|----------|----------|---------|----------|
-| `PORT` | No | `3000` | All |
-| `LLM_CACHE_API_KEY` | No | — | All (enables auth) |
-| `MAX_BODY_BYTES` | No | `1048576` | All |
-| `OPENAI_API_KEY` | Yes | — | All |
-| `OPENAI_ORGANIZATION` | No | — | All |
-| `STORAGE_ADAPTER` | No | `memory` | `redis`, `dynamodb` |
-| `REDIS_URL` | Conditional | — | Redis |
-| `DYNAMODB_REGION` | Conditional | — | DynamoDB |
-| `DYNAMODB_TABLE` | Conditional | — | DynamoDB |
-| `DYNAMODB_ENDPOINT` | No | — | DynamoDB |
-| `VECTOR_STORAGE_ADAPTER` | No | `memory` | `qdrant` |
-| `QDRANT_URL` | Conditional | — | Qdrant |
-| `QDRANT_COLLECTION` | No | `llm-cache` | Qdrant |
-| `QDRANT_API_KEY` | No | — | Qdrant |
-| `SIMILARITY_THRESHOLD` | No | `0.8` | All |
-| `SIMILARITY_MAX_RESULTS` | No | `10` | All |
-| `TTL_DEFAULT` | No | `3600` | All |
-| `TTL_FACTUAL` | No | `1800` | All |
-| `TTL_CREATIVE` | No | `7200` | All |
-| `TTL_ANALYTICAL` | No | `3600` | All |
-| `TTL_SENSITIVE` | No | `600` | All |
-| `LOG_LEVEL` | No | `info` | All |
-| `METRICS_ENABLED` | No | `true` | All |
+| Variable                 | Required    | Default     | Adapters            |
+| ------------------------ | ----------- | ----------- | ------------------- |
+| `PORT`                   | No          | `3000`      | All                 |
+| `LLM_CACHE_API_KEY`      | No          | —           | All (enables auth)  |
+| `MAX_BODY_BYTES`         | No          | `1048576`   | All                 |
+| `OPENAI_API_KEY`         | Yes         | —           | All                 |
+| `OPENAI_ORGANIZATION`    | No          | —           | All                 |
+| `STORAGE_ADAPTER`        | No          | `memory`    | `redis`, `dynamodb` |
+| `REDIS_URL`              | Conditional | —           | Redis               |
+| `DYNAMODB_REGION`        | Conditional | —           | DynamoDB            |
+| `DYNAMODB_TABLE`         | Conditional | —           | DynamoDB            |
+| `DYNAMODB_ENDPOINT`      | No          | —           | DynamoDB            |
+| `VECTOR_STORAGE_ADAPTER` | No          | `memory`    | `qdrant`            |
+| `QDRANT_URL`             | Conditional | —           | Qdrant              |
+| `QDRANT_COLLECTION`      | No          | `llm-cache` | Qdrant              |
+| `QDRANT_API_KEY`         | No          | —           | Qdrant              |
+| `SIMILARITY_THRESHOLD`   | No          | `0.8`       | All                 |
+| `SIMILARITY_MAX_RESULTS` | No          | `10`        | All                 |
+| `TTL_DEFAULT`            | No          | `3600`      | All                 |
+| `TTL_FACTUAL`            | No          | `1800`      | All                 |
+| `TTL_CREATIVE`           | No          | `7200`      | All                 |
+| `TTL_ANALYTICAL`         | No          | `3600`      | All                 |
+| `TTL_SENSITIVE`          | No          | `600`       | All                 |
+| `LOG_LEVEL`              | No          | `info`      | All                 |
+| `METRICS_ENABLED`        | No          | `true`      | All                 |
 
 ## Usage Patterns
 

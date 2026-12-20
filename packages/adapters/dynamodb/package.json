@@ -5,7 +5,7 @@
   "description": "DynamoDB storage adapter for llm-cache",
   "type": "module",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.18.0"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -20,8 +20,17 @@
   "bugs": {
     "url": "https://github.com/reaatech/llm-cache/issues"
   },
-  "keywords": ["llm-cache", "dynamodb", "aws", "cache", "adapter"],
-  "files": ["dist", "README.md"],
+  "keywords": [
+    "llm-cache",
+    "dynamodb",
+    "aws",
+    "cache",
+    "adapter"
+  ],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -40,14 +49,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@reaatech/llm-cache": "workspace:*",
-    "@aws-sdk/client-dynamodb": "^3.500.0",
-    "@aws-sdk/lib-dynamodb": "^3.500.0"
+    "@aws-sdk/client-dynamodb": "^3.1194.0",
+    "@aws-sdk/lib-dynamodb": "^3.1194.0",
+    "@reaatech/llm-cache": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "tsup": "^8.4.0",
-    "vitest": "^3.1.1",
-    "@vitest/coverage-v8": "3.2.4"
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
   }
 }

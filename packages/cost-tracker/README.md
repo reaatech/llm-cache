@@ -27,11 +27,11 @@ pnpm add @reaatech/llm-cache-cost-tracker
 ## Quick Start
 
 ```typescript
-import { CostCalculator, defaultPricingDatabase } from "@reaatech/llm-cache-cost-tracker";
+import { CostCalculator, defaultPricingDatabase } from '@reaatech/llm-cache-cost-tracker';
 
 const calculator = new CostCalculator(defaultPricingDatabase);
 
-const cost = calculator.calculateCost("gpt-4", 1000, 500);
+const cost = calculator.calculateCost('gpt-4', 1000, 500);
 // → { model: "gpt-4", inputCost: 0.03, outputCost: 0.03, totalCost: 0.06, currency: "USD" }
 
 const savings = calculator.calculateSavings(0.06, 0.0001);
@@ -64,25 +64,25 @@ const result = await cache.get("What is TypeScript?", {
 ### `CostCalculator` (class)
 
 ```typescript
-import { CostCalculator } from "@reaatech/llm-cache-cost-tracker";
+import { CostCalculator } from '@reaatech/llm-cache-cost-tracker';
 
-const calc = new CostCalculator();                 // empty pricing DB
-const calc = new CostCalculator(customPricing);    // with initial pricing
+const calc = new CostCalculator(); // empty pricing DB
+const calc = new CostCalculator(customPricing); // with initial pricing
 ```
 
 #### Constructor
 
-| Parameter | Type | Description |
-|-----------|------|-------------|
+| Parameter        | Type             | Description                                             |
+| ---------------- | ---------------- | ------------------------------------------------------- |
 | `initialPricing` | `ModelPricing[]` | Optional array of model pricing records to pre-register |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `registerPricing(pricing)` | `void` | Register or overwrite pricing for a model |
-| `calculateCost(model, promptTokens, completionTokens, currency?)` | `CostBreakdown` | Compute cost from token usage |
-| `calculateSavings(originalCost, cacheCost)` | `SavingsReport` | Compute savings from a cache hit |
+| Method                                                            | Returns         | Description                               |
+| ----------------------------------------------------------------- | --------------- | ----------------------------------------- |
+| `registerPricing(pricing)`                                        | `void`          | Register or overwrite pricing for a model |
+| `calculateCost(model, promptTokens, completionTokens, currency?)` | `CostBreakdown` | Compute cost from token usage             |
+| `calculateSavings(originalCost, cacheCost)`                       | `SavingsReport` | Compute savings from a cache hit          |
 
 ### `ModelPricing`
 
@@ -104,34 +104,34 @@ interface ModelPricing {
 
 Returned by `calculateCost()`:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `model` | `string` | Model identifier |
-| `promptTokens` | `number` | Input token count |
-| `completionTokens` | `number` | Output token count |
-| `totalTokens` | `number` | Sum of input and output tokens |
-| `inputCost` | `number` | Cost of prompt tokens |
-| `outputCost` | `number` | Cost of completion tokens |
-| `totalCost` | `number` | Sum of input and output costs |
-| `currency` | `string` | Currency code (default `"USD"`) |
+| Property           | Type     | Description                     |
+| ------------------ | -------- | ------------------------------- |
+| `model`            | `string` | Model identifier                |
+| `promptTokens`     | `number` | Input token count               |
+| `completionTokens` | `number` | Output token count              |
+| `totalTokens`      | `number` | Sum of input and output tokens  |
+| `inputCost`        | `number` | Cost of prompt tokens           |
+| `outputCost`       | `number` | Cost of completion tokens       |
+| `totalCost`        | `number` | Sum of input and output costs   |
+| `currency`         | `string` | Currency code (default `"USD"`) |
 
 ### `SavingsReport`
 
 Returned by `calculateSavings()`:
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `originalCost` | `number` | Original API cost |
-| `cacheCost` | `number` | Embedding/retrieval cost |
-| `totalSavings` | `number` | `originalCost - cacheCost` |
-| `savingsPercentage` | `number` | Percentage saved (0–100) |
+| Property            | Type     | Description                |
+| ------------------- | -------- | -------------------------- |
+| `originalCost`      | `number` | Original API cost          |
+| `cacheCost`         | `number` | Embedding/retrieval cost   |
+| `totalSavings`      | `number` | `originalCost - cacheCost` |
+| `savingsPercentage` | `number` | Percentage saved (0–100)   |
 
 ### `defaultPricingDatabase`
 
 A pre-configured `ModelPricing[]` array covering 40+ models from OpenAI, Anthropic, and Google. Import and pass to `CostCalculator`:
 
 ```typescript
-import { CostCalculator, defaultPricingDatabase } from "@reaatech/llm-cache-cost-tracker";
+import { CostCalculator, defaultPricingDatabase } from '@reaatech/llm-cache-cost-tracker';
 
 const calc = new CostCalculator(defaultPricingDatabase);
 ```
@@ -144,18 +144,18 @@ const calc = new CostCalculator(defaultPricingDatabase);
 const calc = new CostCalculator();
 
 calc.registerPricing({
-  modelId: "my-custom-model",
-  inputPricing: { per1KTokens: 0.01, currency: "USD" },
-  outputPricing: { per1KTokens: 0.02, currency: "USD" },
+  modelId: 'my-custom-model',
+  inputPricing: { per1KTokens: 0.01, currency: 'USD' },
+  outputPricing: { per1KTokens: 0.02, currency: 'USD' },
 });
 
-const cost = calc.calculateCost("my-custom-model", 500, 300);
+const cost = calc.calculateCost('my-custom-model', 500, 300);
 ```
 
 ### Non-USD Currency
 
 ```typescript
-const cost = calc.calculateCost("gpt-4", 1000, 500, "EUR");
+const cost = calc.calculateCost('gpt-4', 1000, 500, 'EUR');
 // Returns costs in configured currency from the pricing record
 ```
 
@@ -164,7 +164,7 @@ const cost = calc.calculateCost("gpt-4", 1000, 500, "EUR");
 When a model is not found in the pricing database, `calculateCost()` returns zero costs rather than throwing:
 
 ```typescript
-const cost = calc.calculateCost("unknown-model", 1000, 500);
+const cost = calc.calculateCost('unknown-model', 1000, 500);
 // → { inputCost: 0, outputCost: 0, totalCost: 0, ... }
 ```
 

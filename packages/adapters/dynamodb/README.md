@@ -53,14 +53,14 @@ const cache = new CacheEngine({
 
 Your DynamoDB table must have these attributes and indexes:
 
-| Attribute | Type | Key | Description |
-|-----------|------|-----|-------------|
-| `pk` | String | HASH | Exact-match key (`promptHash:generationConfigHash`) |
-| `gsi1pk` | String | GSI1 HASH | `USECASE#<useCase>` for useCase queries |
-| `gsi1sk` | String | GSI1 RANGE | `modelVersion#generationConfigHash` |
-| `gsi2pk` | String | GSI2 HASH | `MODEL#<modelVersion>` for model queries |
-| `gsi2sk` | String | GSI2 RANGE | `useCase#createdAt` |
-| `expiresAtEpoch` | Number | (TTL) | Epoch seconds for native DynamoDB TTL |
+| Attribute        | Type   | Key        | Description                                         |
+| ---------------- | ------ | ---------- | --------------------------------------------------- |
+| `pk`             | String | HASH       | Exact-match key (`promptHash:generationConfigHash`) |
+| `gsi1pk`         | String | GSI1 HASH  | `USECASE#<useCase>` for useCase queries             |
+| `gsi1sk`         | String | GSI1 RANGE | `modelVersion#generationConfigHash`                 |
+| `gsi2pk`         | String | GSI2 HASH  | `MODEL#<modelVersion>` for model queries            |
+| `gsi2sk`         | String | GSI2 RANGE | `useCase#createdAt`                                 |
+| `expiresAtEpoch` | Number | (TTL)      | Epoch seconds for native DynamoDB TTL               |
 
 Enable TTL on the `expiresAtEpoch` attribute (or your custom `ttlAttribute` name) in the DynamoDB console.
 
@@ -71,39 +71,39 @@ Enable TTL on the `expiresAtEpoch` attribute (or your custom `ttlAttribute` name
 Implements `StorageAdapter` from `@reaatech/llm-cache`.
 
 ```typescript
-import { DynamoDBAdapter } from "@reaatech/llm-cache-adapters-dynamodb";
+import { DynamoDBAdapter } from '@reaatech/llm-cache-adapters-dynamodb';
 
 const adapter = new DynamoDBAdapter({
-  region: "us-east-1",
-  tableName: "llm-cache",
+  region: 'us-east-1',
+  tableName: 'llm-cache',
 });
 ```
 
 #### `DynamoDBAdapterConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `region` | `string` | (required) | AWS region |
-| `tableName` | `string` | (required) | DynamoDB table name |
-| `endpoint` | `string` | — | Override endpoint (e.g., DynamoDB Local: `http://localhost:8000`) |
-| `ttlAttribute` | `string` | `"expiresAtEpoch"` | Attribute name for native DynamoDB TTL |
+| Property       | Type     | Default            | Description                                                       |
+| -------------- | -------- | ------------------ | ----------------------------------------------------------------- |
+| `region`       | `string` | (required)         | AWS region                                                        |
+| `tableName`    | `string` | (required)         | DynamoDB table name                                               |
+| `endpoint`     | `string` | —                  | Override endpoint (e.g., DynamoDB Local: `http://localhost:8000`) |
+| `ttlAttribute` | `string` | `"expiresAtEpoch"` | Attribute name for native DynamoDB TTL                            |
 
 #### Methods
 
-| Method | Returns | Description |
-|--------|---------|-------------|
-| `get(key)` | `Promise<CacheEntry \| null>` | Retrieve and deserialize a cache entry (auto-deletes if expired) |
-| `set(key, entry)` | `Promise<void>` | Store an entry with native TTL epoch attribute |
-| `delete(key)` | `Promise<boolean>` | Remove a key |
-| `exists(key)` | `Promise<boolean>` | Check if a key exists (reads then checks expiry) |
-| `getBatch(keys)` | `Promise<(CacheEntry \| null)[]>` | Batch retrieve via `BatchGetCommand` |
-| `setBatch(items)` | `Promise<void>` | Batch store chunked at 25 items per `BatchWriteCommand` |
-| `deleteBatch(keys)` | `Promise<number>` | Batch delete chunked at 25 keys per `BatchWriteCommand` |
-| `findByUseCase(useCase, limit?)` | `Promise<CacheEntry[]>` | Query GSI1 for entries by use case |
-| `findByModelVersion(modelVersion, limit?)` | `Promise<CacheEntry[]>` | Query GSI2 for entries by model version |
-| `invalidateByCriteria(criteria)` | `Promise<number>` | Delete matching entries — uses GSI when possible |
-| `getStats()` | `Promise<StorageStats>` | Get `ItemCount` and `TableSizeBytes` from `DescribeTable` |
-| `healthCheck()` | `Promise<HealthStatus>` | Run a limit-1 `Scan` and report status |
+| Method                                     | Returns                           | Description                                                      |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------- |
+| `get(key)`                                 | `Promise<CacheEntry \| null>`     | Retrieve and deserialize a cache entry (auto-deletes if expired) |
+| `set(key, entry)`                          | `Promise<void>`                   | Store an entry with native TTL epoch attribute                   |
+| `delete(key)`                              | `Promise<boolean>`                | Remove a key                                                     |
+| `exists(key)`                              | `Promise<boolean>`                | Check if a key exists (reads then checks expiry)                 |
+| `getBatch(keys)`                           | `Promise<(CacheEntry \| null)[]>` | Batch retrieve via `BatchGetCommand`                             |
+| `setBatch(items)`                          | `Promise<void>`                   | Batch store chunked at 25 items per `BatchWriteCommand`          |
+| `deleteBatch(keys)`                        | `Promise<number>`                 | Batch delete chunked at 25 keys per `BatchWriteCommand`          |
+| `findByUseCase(useCase, limit?)`           | `Promise<CacheEntry[]>`           | Query GSI1 for entries by use case                               |
+| `findByModelVersion(modelVersion, limit?)` | `Promise<CacheEntry[]>`           | Query GSI2 for entries by model version                          |
+| `invalidateByCriteria(criteria)`           | `Promise<number>`                 | Delete matching entries — uses GSI when possible                 |
+| `getStats()`                               | `Promise<StorageStats>`           | Get `ItemCount` and `TableSizeBytes` from `DescribeTable`        |
+| `healthCheck()`                            | `Promise<HealthStatus>`           | Run a limit-1 `Scan` and report status                           |
 
 ## Usage Patterns
 
@@ -111,9 +111,9 @@ const adapter = new DynamoDBAdapter({
 
 ```typescript
 const adapter = new DynamoDBAdapter({
-  region: "us-east-1",
-  tableName: "llm-cache",
-  endpoint: "http://localhost:8000",
+  region: 'us-east-1',
+  tableName: 'llm-cache',
+  endpoint: 'http://localhost:8000',
 });
 ```
 
@@ -121,9 +121,9 @@ const adapter = new DynamoDBAdapter({
 
 ```typescript
 const adapter = new DynamoDBAdapter({
-  region: "us-east-1",
-  tableName: "llm-cache",
-  ttlAttribute: "ttl", // Match your table's TTL attribute name
+  region: 'us-east-1',
+  tableName: 'llm-cache',
+  ttlAttribute: 'ttl', // Match your table's TTL attribute name
 });
 ```
 

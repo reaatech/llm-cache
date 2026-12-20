@@ -2,6 +2,9 @@ import { type CacheConfig, CacheConfigSchema } from '@reaatech/llm-cache';
 
 export interface ServerConfig {
   port: number;
+  host: string;
+  allowedHosts: string[];
+  allowedOrigins: string[];
   storageAdapter: 'memory' | 'redis' | 'dynamodb';
   vectorStorageAdapter: 'memory' | 'qdrant';
   redisUrl?: string;
@@ -78,16 +81,36 @@ export function loadConfig(): ServerConfig {
   const result = CacheConfigSchema.safeParse(rawConfig);
   if (!result.success) {
     const issues = result.error.issues
-      .map(
-        (issue: { path: (string | number)[]; message: string }) =>
-          `${issue.path.join('.')}: ${issue.message}`,
-      )
+      .map((issue) => `${issue.path.map(String).join('.')}: ${issue.message}`)
       .join(', ');
     throw new Error(`Invalid configuration: ${issues}`);
   }
 
+  const host = process.env.HOST ?? '127.0.0.1';
+  const apiKey = process.env.LLM_CACHE_API_KEY;
+  const normalizedHost = host.replace(/^\[|\]$/g, '').toLowerCase();
+  if (!['127.0.0.1', '::1', 'localhost'].includes(normalizedHost) && !apiKey) {
+    throw new Error('LLM_CACHE_API_KEY is required when HOST is not loopback');
+  }
+
   return {
     port: parseNumber(process.env.PORT, 3000),
+    host,
+    allowedHosts: [
+      ...new Set([
+        host,
+        '127.0.0.1',
+        'localhost',
+        '[::1]',
+        ...(process.env.LLM_CACHE_ALLOWED_HOSTS?.split(',')
+          .map((value) => value.trim())
+          .filter(Boolean) ?? []),
+      ]),
+    ],
+    allowedOrigins:
+      process.env.LLM_CACHE_ALLOWED_ORIGINS?.split(',')
+        .map((value) => value.trim())
+        .filter(Boolean) ?? [],
     storageAdapter: rawConfig.storage.adapter,
     vectorStorageAdapter: rawConfig.vectorStorage.adapter,
     redisUrl: process.env.REDIS_URL,
@@ -99,7 +122,7 @@ export function loadConfig(): ServerConfig {
     qdrantApiKey: process.env.QDRANT_API_KEY,
     openaiApiKey: process.env.OPENAI_API_KEY,
     openaiOrganization: process.env.OPENAI_ORGANIZATION,
-    apiKey: process.env.LLM_CACHE_API_KEY,
+    apiKey,
     maxBodyBytes: parseNumber(process.env.MAX_BODY_BYTES, 1_048_576),
     cacheConfig: rawConfig,
   };
