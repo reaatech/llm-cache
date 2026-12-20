@@ -40,7 +40,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "zod": "^3.22.0",
+    "zod": "^4.6.6",
     "uuid": "^9.0.0"
   },
   "devDependencies": {
